@@ -1,5 +1,7 @@
 # Insurance & Risk Test Automation Framework
 
+[![Automation Tests](https://github.com/Aurgho297/insurance-test-automation-framework/actions/workflows/tests.yml/badge.svg)](https://github.com/Aurgho297/insurance-test-automation-framework/actions/workflows/tests.yml)
+[![Live Test Report](https://img.shields.io/badge/Live_Report-GitHub_Pages-blue)](https://aurgho297.github.io/insurance-test-automation-framework/)
 ![Java](https://img.shields.io/badge/Java-17-orange)
 ![Selenium](https://img.shields.io/badge/Selenium-4.55-43B02A)
 ![TestNG](https://img.shields.io/badge/TestNG-7.10-red)
@@ -15,7 +17,9 @@ It tests three insurance systems:
 | [Tricentis Vehicle Insurance](https://sampleapp.tricentis.com/101/) | 5-step quote wizard for automobile, truck, motorcycle and camper insurance, with risk-based pricing | Selenium |
 | [Guru99 Insurance Broker System](https://demo.guru99.com/insurance/v1/) | Broker portal: customer registration, motor quotations, premium calculation, save and retrieve | Selenium |
 
-**~87 automated test runs**, plus **3 real defects found** in the broker portal and documented in [DEFECTS.md](DEFECTS.md).
+**87 automated test runs** run on every push in GitHub Actions (headless Chrome, 4 in parallel), plus **3 real defects found** in the broker portal and documented in [DEFECTS.md](DEFECTS.md).
+
+👉 **[View the latest test report](https://aurgho297.github.io/insurance-test-automation-framework/)**
 
 ---
 
@@ -90,6 +94,7 @@ Run it on its own: `mvn compile exec:java`, then try `GET http://localhost:8080/
 | Build | Maven |
 | Test data | Excel (.xlsx) via Apache POI |
 | Reporting | ExtentReports (HTML, screenshots embedded) |
+| CI/CD | GitHub Actions + GitHub Pages |
 
 ## Project structure
 
@@ -175,6 +180,15 @@ mvn test -Dheadless=true -Dbrowser=edge          # options
 | BR05 | **Premium calculation rule**, 5 cases from Excel (value × cover %, windscreen +£30, 30% no-claims discount) |
 | BR06 | Save a quotation, then retrieve it by id with the same details |
 | DEF-01–03 | Known defects, see [DEFECTS.md](DEFECTS.md) |
+
+## CI/CD pipeline
+
+Defined in [`.github/workflows/tests.yml`](.github/workflows/tests.yml):
+
+1. **Triggers:** every push and pull request to `main`, a weekly Monday regression run, and a manual "Run workflow" button.
+2. **Test job:** Java 17 with a Maven cache, then `testng-parallel.xml` headless in Chrome. The COI API starts inside the job, so there are no external dependencies to set up.
+3. **Artifacts:** the HTML report, failure screenshots and raw TestNG results are kept for 14 days.
+4. **Publish job:** deploys the Extent report to GitHub Pages, even when tests fail.
 
 ## Design decisions
 
