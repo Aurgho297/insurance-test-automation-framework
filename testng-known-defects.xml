@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<!--
+  Tests for defects found in the demo apps (see DEFECTS.md). They describe the correct behaviour,
+  so they FAIL until the defect is fixed.  mvn test -DsuiteXmlFile=testng-known-defects.xml
+-->
+<suite name="Known Defects" verbose="1">
+
+    <listeners>
+        <listener class-name="com.aurgho.framework.listeners.TestListener"/>
+    </listeners>
+
+    <test name="Known defects">
+        <groups><run><include name="known-defect"/></run></groups>
+        <classes>
+            <class name="com.aurgho.tests.ui.broker.BrokerKnownDefectsTest"/>
+        </classes>
+    </test>
+</suite>

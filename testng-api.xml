@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<!-- API tests only: no browser, runs in seconds.  mvn test -DsuiteXmlFile=testng-api.xml -->
+<suite name="Insurance and Risk - API Suite" verbose="1" parallel="classes" thread-count="4">
+
+    <!-- Report + screenshot on failure, and automatic retry of failed tests -->
+    <listeners>
+        <listener class-name="com.aurgho.framework.listeners.TestListener"/>
+        <listener class-name="com.aurgho.framework.listeners.RetryTransformer"/>
+    </listeners>
+
+    <test name="API - COI compliance">
+        <classes>
+            <class name="com.aurgho.tests.api.AuthAndRequirementsApiTest"/>
+            <class name="com.aurgho.tests.api.VendorApiTest"/>
+            <class name="com.aurgho.tests.api.CertificateApiTest"/>
+            <class name="com.aurgho.tests.api.ComplianceApiTest"/>
+        </classes>
+    </test>
+</suite>
