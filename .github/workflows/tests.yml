@@ -1,0 +1,82 @@
+# Runs the whole test suite on GitHub's servers and publishes the Extent report to GitHub Pages.
+name: Automation Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:          # "Run workflow" button on the Actions tab
+  schedule:
+    - cron: '30 3 * * 1'      # weekly regression: every Monday 09:00 IST
+
+permissions:
+  contents: read
+
+# Only one Pages deployment at a time
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  test:
+    name: Run UI + API + E2E tests (headless Chrome, parallel)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7
+
+      - name: Set up Java 17 (with Maven cache)
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Run tests
+        run: mvn -B test -Dheadless=true -DsuiteXmlFile=testng-parallel.xml
+
+      - name: Prepare report site
+        if: always()
+        run: |
+          mkdir -p site
+          if [ -f reports/ExtentReport.html ]; then
+            cp reports/ExtentReport.html site/index.html
+          else
+            echo "<h1>No report was generated for this run.</h1>" > site/index.html
+          fi
+
+      - name: Upload report, screenshots and raw results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results
+          path: |
+            reports/
+            screenshots/
+            target/surefire-reports/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Upload report for GitHub Pages
+        if: always() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  publish-report:
+    name: Publish report to GitHub Pages
+    needs: test
+    # Publish even when tests fail: the report is most useful then
+    if: always() && needs.test.result != 'cancelled' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
